@@ -2,16 +2,17 @@
 
 import { useState, useEffect } from 'react';
 import { InboxView } from './components/InboxView';
+import { LandingView } from './components/LandingView';
 import { ProfileForm } from './components/ProfileForm';
 import { ResultsView } from './components/ResultsView';
 import { AnalyzingView } from './components/AnalyzingView';
 import { Profile, EmailRaw, RankResponse, ScoredOpportunity } from '@/lib/types';
 import { fetchInbox, rankOneEmail } from '@/lib/api';
 
-type View = "inbox" | "profile" | "analyzing" | "results";
+type View = "landing" | "inbox" | "profile" | "analyzing" | "results";
 
 export default function Page() {
-  const [view, setView] = useState<View>("inbox");
+  const [view, setView] = useState<View>("landing");
   const [emails, setEmails] = useState<EmailRaw[]>([]);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [results, setResults] = useState<RankResponse | null>(null);
@@ -26,7 +27,15 @@ export default function Page() {
     fetchInbox().then(setEmails).catch(() => { });
   }, []);
 
-  const handleRunCopilot = () => {
+  const handleGetStarted = () => {
+    setView("inbox");
+  };
+
+  const handleEmailsUploaded = (newEmails: EmailRaw[]) => {
+    setEmails((prev) => [...prev, ...newEmails]);
+  };
+
+  const handleRunAnalysis = () => {
     setView("profile");
   };
 
@@ -115,8 +124,16 @@ export default function Page() {
 
   return (
     <main className="min-h-screen" style={{ background: 'var(--bg-primary)' }}>
+      {view === "landing" && (
+        <LandingView onGetStarted={handleGetStarted} />
+      )}
       {view === "inbox" && (
-        <InboxView emails={emails} onRunCopilot={handleRunCopilot} />
+        <InboxView
+          emails={emails}
+          onEmailsUploaded={handleEmailsUploaded}
+          onRunAnalysis={handleRunAnalysis}
+          onBack={() => setView("landing")}
+        />
       )}
       {view === "profile" && (
         <ProfileForm

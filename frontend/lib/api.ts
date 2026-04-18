@@ -1,4 +1,5 @@
 import { RankResponse, Profile, EmailRaw, ScoredOpportunity } from './types';
+import { DEMO_EMAILS } from './mockData';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
@@ -7,9 +8,9 @@ export async function fetchInbox(): Promise<EmailRaw[]> {
     const res = await fetch(`${API_URL}/inbox`);
     if (!res.ok) throw new Error("Failed to fetch inbox");
     const data = await res.json();
-    return data.emails;
+    return data.emails?.length ? data.emails : DEMO_EMAILS;
   } catch {
-    return [];
+    return DEMO_EMAILS;
   }
 }
 

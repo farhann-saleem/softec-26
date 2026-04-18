@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from 'react';
-import { MessageCircle, Send, X, Sparkles, Mail } from 'lucide-react';
+import { Send, Sparkles, Mail } from 'lucide-react';
 import { ChatMessage, ScoredOpportunity, Profile } from '@/lib/types';
 import { chatWithCopilot } from '@/lib/api';
 
@@ -12,7 +12,6 @@ interface Props {
 }
 
 export function Chatbot({ selectedOpp, profile, allOpportunities = [] }: Props) {
-  const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([
     { role: "assistant", content: "Hi! I can help you understand your opportunities. Ask me about any email — for example:\n\n\"Is the HEC scholarship legit?\"\n\"What docs do I need for DAAD?\"\n\"Compare my top two options\"\n\"Which one should I apply to first?\"" }
   ]);
@@ -37,19 +36,11 @@ export function Chatbot({ selectedOpp, profile, allOpportunities = [] }: Props) 
     setLoading(false);
   };
 
-  if (!open) {
-    return (
-      <button onClick={() => setOpen(true)}
-        className="fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full shadow-lg flex items-center justify-center transition-all hover:scale-105 active:scale-95"
-        style={{ background: 'var(--accent)', color: '#fff', boxShadow: '0 4px 20px rgba(217,119,87,0.35)' }}>
-        <MessageCircle className="w-6 h-6" />
-      </button>
-    );
-  }
-
   return (
-    <div className="fixed bottom-6 right-6 z-50 w-[420px] h-[540px] rounded-2xl shadow-2xl flex flex-col overflow-hidden"
-      style={{ background: 'var(--bg-surface)', border: '1px solid var(--border)' }}>
+    <div
+      className="h-[640px] rounded-[28px] shadow-sm flex flex-col overflow-hidden"
+      style={{ background: 'var(--bg-surface)', border: '1px solid var(--border)' }}
+    >
       {/* Header */}
       <div className="flex items-center justify-between px-5 py-3.5"
         style={{ background: 'var(--bg-dark)', borderBottom: '1px solid var(--border)' }}>
@@ -64,10 +55,15 @@ export function Chatbot({ selectedOpp, profile, allOpportunities = [] }: Props) 
             </span>
           </div>
         </div>
-        <button onClick={() => setOpen(false)} className="p-1.5 rounded-lg transition-colors hover:bg-white/10"
-          style={{ color: '#96938C' }}>
-          <X className="w-4 h-4" />
-        </button>
+        {selectedOpp && (
+          <div
+            className="max-w-[150px] px-2.5 py-1 rounded-full text-[10px] font-medium truncate"
+            style={{ color: '#F5F2EC', background: 'rgba(255,255,255,0.08)' }}
+            title={selectedOpp.title}
+          >
+            Viewing: {selectedOpp.title}
+          </div>
+        )}
       </div>
 
       {/* Quick mentions */}
