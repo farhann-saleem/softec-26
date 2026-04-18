@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style> 
+        body { width: 360px; font-family: ui-sans-serif, system-ui, sans-serif; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-900 m-0 p-0 flex flex-col">
+    <!-- Premium Header -->
+    <div class="bg-gradient-to-r from-blue-900 to-blue-700 p-4 shadow-sm flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <div class="w-8 h-8 bg-white/20 rounded-lg flex items-center justify-center text-white text-lg shadow-sm backdrop-blur-sm">✧</div>
+            <div>
+                <h1 class="text-base font-bold text-white tracking-tight leading-tight">Runway Copilot</h1>
+                <p class="text-[10px] uppercase tracking-wider text-blue-200 font-medium">Data Ingestion Tool</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Importer Form -->
+    <div class="p-4 bg-white border-b border-gray-200 shadow-sm z-10 relative">
+        <div class="mb-3">
+            <label class="block text-xs font-bold text-gray-500 uppercase tracking-wide mb-1.5 flex items-center gap-1.5">
+                <span>📂</span> Import Identity
+            </label>
+            <input type="text" id="source-name" value="Demo Import" 
+                class="w-full bg-gray-50 border border-gray-200 rounded-md px-3 py-2 text-sm font-medium focus:ring-2 focus:ring-blue-500 outline-none transition-all placeholder-gray-400">
+        </div>
+
+        <button id="import-btn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg shadow-sm transition-all transform active:scale-[0.98] text-sm flex items-center justify-center gap-2 group">
+            <span class="group-hover:translate-x-0.5 transition-transform">Clip Visible Email</span>
+        </button>
+        
+        <div id="status" class="hidden mt-3 text-center text-[11px] font-bold uppercase tracking-wider rounded-md p-2 transition-all"></div>
+    </div>
+
+    <!-- Scanned History -->
+    <div class="p-4 bg-gray-50 flex-1">
+        <h2 class="text-xs font-bold text-gray-500 uppercase tracking-wide mb-3 flex items-center justify-between">
+            <span>Recent Clips</span>
+            <span id="history-count" class="bg-gray-200 text-gray-600 px-1.5 py-0.5 rounded text-[9px] font-bold">0</span>
+        </h2>
+        <div id="history-list" class="flex flex-col gap-2 max-h-[220px] overflow-y-auto pr-1">
+            <!-- List goes here -->
+        </div>
+        <button id="clear-history-btn" class="text-gray-400 hover:text-red-500 text-[10px] font-semibold mt-3 w-full text-center transition-colors">Clear History</button>
+    </div>
+    
+    <script src="popup.js"></script>
+</body>
+</html>

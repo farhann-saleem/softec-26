@@ -430,6 +430,41 @@ async def upload_emails(files: list[UploadFile] = File(...)):
         "count": len(emails)
     }
 
+class EmailImport(PydanticBase):
+    id: str
+    subject: str
+    sender: str
+    received_at: str
+    body: str
+
+class ImportEmailRequest(PydanticBase):
+    source_name: str
+    email: EmailImport
+
+@app.post("/import_email")
+def import_email(request: ImportEmailRequest):
+    import os
+    from email.message import EmailMessage
+    
+    msg = EmailMessage()
+    msg.set_content(request.email.body)
+    msg['Subject'] = request.email.subject
+    
+    # Clean sender brackets
+    s = request.email.sender.strip('<>')
+    msg['From'] = f"{request.source_name} <{s}>"
+    msg['Date'] = request.email.received_at
+    
+    _dir = os.path.dirname(os.path.abspath(__file__))
+    inbox_dir = os.path.join(_dir, "inbox")
+    os.makedirs(inbox_dir, exist_ok=True)
+    
+    filepath = os.path.join(inbox_dir, f"scraped_{request.email.id}.eml")
+    with open(filepath, "wb") as f:
+        f.write(bytes(msg))
+        
+    return {"status": "success", "file": filepath}
+
 
 if __name__ == "__main__":
     import uvicorn

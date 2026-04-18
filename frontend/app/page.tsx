@@ -23,9 +23,32 @@ export default function Page() {
   const [currentEmailSubject, setCurrentEmailSubject] = useState("");
   const [processedEmails, setProcessedEmails] = useState<{ subject: string; rail: string; status: "done" | "processing" | "pending" }[]>([]);
 
+  // 1. Initial Data Fetch (Always hit the local .eml DB to see new extension clips)
   useEffect(() => {
     fetchInbox().then(setEmails).catch(() => { });
   }, []);
+
+  // 2. Load Visual State from LocalStorage (Persistence across refresh)
+  useEffect(() => {
+    const saved = localStorage.getItem('runway_copilot_state_v1');
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        if (parsed.view && parsed.view !== 'analyzing') setView(parsed.view);
+        if (parsed.profile) setProfile(parsed.profile);
+        if (parsed.results) setResults(parsed.results);
+      } catch (e) {
+        console.error("Failed to load state", e);
+      }
+    }
+  }, []);
+
+  // 3. Save State to LocalStorage instantly whenever it changes
+  useEffect(() => {
+    if (view && view !== 'analyzing') {
+      localStorage.setItem('runway_copilot_state_v1', JSON.stringify({ view, profile, results }));
+    }
+  }, [view, profile, results]);
 
   const handleGetStarted = () => {
     setView("inbox");
