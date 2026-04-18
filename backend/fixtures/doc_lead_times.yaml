@@ -1,0 +1,13 @@
+LOR:               { lead_days: 21, effort_hours: 0.5 }
+transcript:        { lead_days: 7,  effort_hours: 1 }
+HEC_attestation:   { lead_days: 14, effort_hours: 3 }
+SOP:               { lead_days: 10, effort_hours: 15 }
+SOP_tailor:        { lead_days: 3,  effort_hours: 4 }
+research_proposal: { lead_days: 14, effort_hours: 20 }
+GRE:               { lead_days: 45, effort_hours: 80 }
+TOEFL:             { lead_days: 21, effort_hours: 15 }
+IELTS:             { lead_days: 21, effort_hours: 15 }
+passport_copy:     { lead_days: 1,  effort_hours: 0.25 }
+CV:                { lead_days: 2,  effort_hours: 2 }
+portfolio:         { lead_days: 7,  effort_hours: 10 }
+other:             { lead_days: 7,  effort_hours: 3 }

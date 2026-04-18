@@ -1,0 +1,63 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu&display=swap');
+
+:root {
+  --bg-primary: #f9f5f0;
+  --bg-surface: #ffffff;
+  --bg-hover: #f5f0ea;
+  --text-primary: #1a1714;
+  --text-secondary: #6b635a;
+  --text-muted: #9b9489;
+  --border: #e8e2d9;
+  --accent: #c96442;
+  --accent-soft: #f0e6df;
+  --green: #3d8b5e;
+  --green-soft: #e7f3ec;
+  --amber: #b8860b;
+  --amber-soft: #fdf3e0;
+  --red: #c44040;
+  --red-soft: #fde8e8;
+  --blue: #4a7fb5;
+  --blue-soft: #e8f0f8;
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-family: var(--font-geist-sans), -apple-system, "Segoe UI", system-ui, sans-serif;
+}
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #d4cec5; border-radius: 999px; }
+
+.urdu-text {
+  font-family: "Noto Nastaliq Urdu", serif;
+  direction: rtl;
+  line-height: 2.2;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-up {
+  animation: fadeUp 0.4s ease-out forwards;
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.animate-shimmer {
+  background: linear-gradient(90deg, transparent 25%, rgba(255,255,255,0.4) 50%, transparent 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
