@@ -1,0 +1,72 @@
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+Subject: Serverless worker fitness checks are live
+From: Demo Import <no-reply@classroom.google.com>
+Date:
+
+Worker=C2=A0fitness checks are live
+Your Serverless workers now run fitness checks before accepting any traffic. =
+That means bad nodes get caught before your jobs land on them, not after. GPU=
+ workers run 7 automatic checks covering memory, disk, network, CUDA version,=
+ CUDA initialization, compute, and GPU binary health. CPU workers run 3. No c=
+onfiguration needed.
+=C2=A0
+You can also define custom checks on top of the defaults to verify model weig=
+hts, environment variables, or anything else specific to your workload.
+=C2=A0
+Update to SDK 1.9.0 to get started.
+Learn more =E2=86=92
+
+Tax season reminder: is your=C2=A0account up to date?
+If you're expensing GPU compute, head to your Runpod account settings and che=
+ck that your Company Name, Company ID, and Tax ID are filled out and correct.
+=C2=A0
+All three appear on your detailed invoices, exactly what your finance team ne=
+eds for accurate recordkeeping and business expense tracking.
+Update your tax info =E2=86=92
+
+One-click image and video generation with SwarmUI
+
+Community member nerdylive built a template that gets you from deploy to gene=
+rating images in a single click, no manual setup required.
+
+=C2=A0
+
+It ships with a fully configured SwarmUI and ComfyUI backend, CUDA 12.6 suppo=
+rt, and JupyterLab for anything else you need. Supports Stable Diffusion, SDX=
+L, Flux, Wan video models, and more.
+
+Read the overview =E2=86=92
+
+Migrate your volume to a new Pod automatically
+
+If you stop a Pod and come back to find all the GPUs on your machine are take=
+n, you don't have to wait. This walkthrough shows you how to migrate to a new=
+ machine in minutes and keep working without interruption, while your volume =
+stays on the original machine if you still need it.
+
+Watch the walkthrough =E2=86=92
+
+Upcoming pricing changes
+
+A few pricing updates take effect today, April 16.
+
+=C2=A0
+
+On-demand GPU prices are increasing on two GPUs:
+RTX 4090: $0.59 =E2=86=92 $0.69/hour H200: $3.59 =E2=86=92 $3.99/hour
+
+=C2=A0
+
+The active worker discount for serverless is also being reduced from 30% to 1=
+5%. Spot pod minimum bids are moving to within 15% of on-demand price.
+
+Review pricing =E2=86=92
+
+If you have questions about Runpod or want to reach our sales team, book a ca=
+ll with us here
+
+Runpod Inc., 1181 Nixon Drive #1158, Moorestown, NJ 08057, United States
+
+Unsubscribe Manage preferences

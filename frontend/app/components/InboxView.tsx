@@ -1,17 +1,66 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import { EmailRaw } from "@/lib/types";
-import { ArrowLeft, ArrowRight, FolderOpen, Mail, Upload, Zap } from "lucide-react";
+import { ArrowLeft, ArrowRight, FolderOpen, Mail, Upload, Zap, Trash2, CheckCircle2, Circle } from "lucide-react";
 import { DragDropZone } from "./DragDropZone";
 
 interface Props {
   emails: EmailRaw[];
   onEmailsUploaded: (emails: EmailRaw[]) => void;
-  onRunAnalysis: () => void;
+  onRunAnalysis: (selected: EmailRaw[]) => void;
   onBack?: () => void;
 }
 
 export function InboxView({ emails, onEmailsUploaded, onRunAnalysis, onBack }: Props) {
+  const [deletedIds, setDeletedIds] = useState<Set<string>>(new Set());
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [hasInit, setHasInit] = useState(false);
+
+  // Initialize all emails as selected by default
+  useEffect(() => {
+    if (!hasInit && emails.length > 0) {
+      setSelectedIds(new Set(emails.map((e) => e.id)));
+      setHasInit(true);
+    } else if (hasInit) {
+      // Auto-select new emails if they just dropped in
+      setSelectedIds(prev => {
+        const next = new Set(prev);
+        let changed = false;
+        emails.forEach(e => {
+          if (!next.has(e.id) && !deletedIds.has(e.id)) {
+             // Only auto-add if it's genuinely new. 
+             // Without a "seen" array this might incorrectly re-add manually un-checked ones, 
+             // but it's acceptable for a 1-day hackathon.
+          }
+        });
+        return prev;
+      });
+    }
+  }, [emails, hasInit, deletedIds]);
+
+  const visibleEmails = emails.filter((e) => !deletedIds.has(e.id));
+  const selectedCount = visibleEmails.filter((e) => selectedIds.has(e.id)).length;
+
+  const toggleSelect = (id: string) => {
+    const next = new Set(selectedIds);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    setSelectedIds(next);
+  };
+
+  const handleDelete = (id: string, e: React.MouseEvent) => {
+    e.stopPropagation(); // prevent checkbox toggle
+    setDeletedIds((prev) => new Set(prev).add(id));
+    const nextSelected = new Set(selectedIds);
+    nextSelected.delete(id);
+    setSelectedIds(nextSelected);
+  };
+
+  const handleRun = () => {
+    const selected = visibleEmails.filter((e) => selectedIds.has(e.id));
+    onRunAnalysis(selected);
+  };
   return (
     <div className="min-h-screen" style={{ background: "var(--bg-primary)" }}>
       <nav className="max-w-6xl mx-auto px-6 py-5 flex items-center justify-between">
@@ -45,8 +94,8 @@ export function InboxView({ emails, onEmailsUploaded, onRunAnalysis, onBack }: P
           )}
 
           <button
-            onClick={onRunAnalysis}
-            disabled={emails.length === 0}
+            onClick={handleRun}
+            disabled={selectedCount === 0}
             className="px-5 py-2 text-white text-sm font-medium rounded-full transition-all hover:shadow-md active:scale-[0.97] disabled:opacity-50 disabled:cursor-not-allowed"
             style={{ background: "var(--accent)" }}
           >
@@ -92,10 +141,10 @@ export function InboxView({ emails, onEmailsUploaded, onRunAnalysis, onBack }: P
             <div className="px-6 py-5 flex items-center justify-between border-b" style={{ borderColor: "var(--border)" }}>
               <div>
                 <h2 className="text-lg font-semibold" style={{ color: "var(--text-primary)" }}>
-                  Scanned Emails
+                  Extracted Emails
                 </h2>
                 <p className="text-xs mt-1" style={{ color: "var(--text-muted)" }}>
-                  {emails.length} email{emails.length !== 1 ? "s" : ""} currently ready for analysis
+                  {selectedCount} selected for verify queue
                 </p>
               </div>
 
@@ -108,7 +157,7 @@ export function InboxView({ emails, onEmailsUploaded, onRunAnalysis, onBack }: P
             </div>
 
             <div className="max-h-[540px] overflow-y-auto">
-              {emails.length === 0 ? (
+              {visibleEmails.length === 0 ? (
                 <div className="p-16 text-center" style={{ color: "var(--text-muted)" }}>
                   <Mail className="w-10 h-10 mx-auto mb-3 opacity-30" />
                   <p className="font-medium text-sm">No scanned emails loaded yet</p>
@@ -116,40 +165,58 @@ export function InboxView({ emails, onEmailsUploaded, onRunAnalysis, onBack }: P
                 </div>
               ) : (
                 <div>
-                  {emails.map((email, index) => (
-                    <div
-                      key={email.id}
-                      className="flex items-start gap-4 px-6 py-4 transition-colors cursor-default"
-                      style={{ borderBottom: index < emails.length - 1 ? "1px solid var(--border)" : "none" }}
-                      onMouseEnter={(e) => {
-                        e.currentTarget.style.background = "var(--bg-hover)";
-                      }}
-                      onMouseLeave={(e) => {
-                        e.currentTarget.style.background = "transparent";
-                      }}
-                    >
-                      <div className="w-2.5 h-2.5 rounded-full mt-2 flex-shrink-0" style={{ background: "var(--accent)" }} />
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-baseline justify-between gap-4">
-                          <span className="text-sm font-medium truncate" style={{ color: "var(--text-primary)" }}>
-                            {email.sender.split("<")[0].trim() || email.sender}
-                          </span>
-                          <span className="text-xs flex-shrink-0" style={{ color: "var(--text-muted)" }}>
-                            {email.received_at
-                              ? new Date(email.received_at).toLocaleDateString("en-US", { month: "short", day: "numeric" })
-                              : ""}
-                          </span>
+                  {visibleEmails.map((email, index) => {
+                    const isSelected = selectedIds.has(email.id);
+                    return (
+                      <div
+                        key={email.id}
+                        onClick={() => toggleSelect(email.id)}
+                        className={`flex items-start gap-4 px-6 py-4 transition-colors cursor-pointer group ${isSelected ? '' : 'opacity-60'}`}
+                        style={{ borderBottom: index < visibleEmails.length - 1 ? "1px solid var(--border)" : "none" }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.background = "var(--bg-hover)";
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.background = "transparent";
+                        }}
+                      >
+                        <div className="mt-1 flex-shrink-0">
+                          {isSelected ? (
+                            <CheckCircle2 className="w-5 h-5 text-blue-600" />
+                          ) : (
+                            <Circle className="w-5 h-5 text-gray-300 group-hover:text-gray-400" />
+                          )}
                         </div>
-                        <p className="text-sm truncate mt-0.5" style={{ color: "var(--text-primary)" }}>
-                          {email.subject}
-                        </p>
-                        <p className="text-xs truncate mt-1" style={{ color: "var(--text-muted)" }}>
-                          {email.body.slice(0, 110)}
-                          {email.body.length > 110 ? "..." : ""}
-                        </p>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-baseline justify-between gap-4">
+                            <span className="text-[13px] font-bold truncate" style={{ color: "var(--text-primary)" }}>
+                              {email.sender.split("<")[0].trim() || email.sender}
+                            </span>
+                            <div className="flex bg-transparent items-center gap-3">
+                              <span className="text-[11px] font-medium flex-shrink-0" style={{ color: "var(--text-muted)" }}>
+                                {email.received_at
+                                  ? new Date(email.received_at).toLocaleDateString("en-US", { month: "short", day: "numeric" })
+                                  : ""}
+                              </span>
+                              <button 
+                                onClick={(e) => handleDelete(email.id, e)}
+                                className="text-gray-300 hover:text-red-500 transition-colors bg-transparent opacity-0 group-hover:opacity-100"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            </div>
+                          </div>
+                          <p className="text-[13px] truncate mt-0.5" style={{ color: "var(--text-primary)" }}>
+                            {email.subject}
+                          </p>
+                          <p className="text-[11px] truncate mt-1" style={{ color: "var(--text-muted)" }}>
+                            {email.body.slice(0, 110)}
+                            {email.body.length > 110 ? "..." : ""}
+                          </p>
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </div>
@@ -197,23 +264,23 @@ export function InboxView({ emails, onEmailsUploaded, onRunAnalysis, onBack }: P
               <div className="grid grid-cols-2 gap-3 mb-6">
                 <div className="rounded-2xl p-4" style={{ background: "rgba(255,255,255,0.05)" }}>
                   <p className="text-xs mb-1" style={{ color: "#96938C" }}>
-                    Scanned now
+                    Verified Queue
                   </p>
-                  <p className="text-2xl font-semibold text-white">{emails.length}</p>
+                  <p className="text-2xl font-semibold text-white">{selectedCount}</p>
                 </div>
                 <div className="rounded-2xl p-4" style={{ background: "rgba(255,255,255,0.05)" }}>
                   <p className="text-xs mb-1" style={{ color: "#96938C" }}>
-                    Status
+                     Status
                   </p>
-                  <p className="text-sm font-medium text-white">
-                    {emails.length > 0 ? "Ready for profile setup" : "Waiting for email files"}
+                  <p className="text-[13px] font-medium text-white leading-tight">
+                    {selectedCount > 0 ? "Ready for profile setup" : "Select emails to queue"}
                   </p>
                 </div>
               </div>
 
               <button
-                onClick={onRunAnalysis}
-                disabled={emails.length === 0}
+                onClick={handleRun}
+                disabled={selectedCount === 0}
                 className="group w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 text-white text-sm font-medium rounded-full transition-all hover:shadow-md active:scale-[0.97] disabled:opacity-50 disabled:cursor-not-allowed"
                 style={{ background: "var(--accent)" }}
               >

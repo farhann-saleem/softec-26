@@ -14,6 +14,7 @@ type View = "landing" | "inbox" | "profile" | "analyzing" | "results";
 export default function Page() {
   const [view, setView] = useState<View>("landing");
   const [emails, setEmails] = useState<EmailRaw[]>([]);
+  const [analysisQueue, setAnalysisQueue] = useState<EmailRaw[]>([]);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [results, setResults] = useState<RankResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -58,17 +59,13 @@ export default function Page() {
     setEmails((prev) => [...prev, ...newEmails]);
   };
 
-  const handleRunAnalysis = () => {
-    setView("profile");
-  };
-
   const handleProfileSubmit = async (p: Profile) => {
     setProfile(p);
     setError(null);
     setView("analyzing");
 
     // Initialize progress list
-    const emailList = emails.map(e => ({
+    const emailList = analysisQueue.map(e => ({
       subject: e.subject,
       rail: "",
       status: "pending" as const,
@@ -81,8 +78,8 @@ export default function Page() {
     const suspicious: ScoredOpportunity[] = [];
     const informational: ScoredOpportunity[] = [];
 
-    for (let i = 0; i < emails.length; i++) {
-      const email = emails[i];
+    for (let i = 0; i < analysisQueue.length; i++) {
+      const email = analysisQueue[i];
       setCurrentEmailIndex(i);
       setCurrentEmailSubject(email.subject);
 
@@ -134,7 +131,7 @@ export default function Page() {
       informational,
       meta: {
         extraction_model: "deepseek-ai/DeepSeek-V3-0324",
-        total_emails: emails.length,
+        total_emails: analysisQueue.length,
         ranked_count: ranked.length,
         infeasible_count: infeasible.length,
         suspicious_count: suspicious.length,
@@ -143,6 +140,11 @@ export default function Page() {
     });
 
     setView("results");
+  };
+
+  const handleRunAnalysis = (selectedQueue: EmailRaw[]) => {
+    setAnalysisQueue(selectedQueue);
+    setView("profile");
   };
 
   return (
@@ -169,7 +171,7 @@ export default function Page() {
         <AnalyzingView
           emails={processedEmails}
           currentIndex={currentEmailIndex}
-          totalEmails={emails.length}
+          totalEmails={analysisQueue.length}
           currentSubject={currentEmailSubject}
         />
       )}
