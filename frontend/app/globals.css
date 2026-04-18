@@ -5,24 +5,30 @@
 @import url('https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu&display=swap');
 
 :root {
-  --bg-primary: #f9f5f0;
-  --bg-surface: #ffffff;
-  --bg-hover: #f5f0ea;
-  --text-primary: #1a1714;
-  --text-secondary: #6b635a;
-  --text-muted: #9b9489;
-  --border: #e8e2d9;
-  --accent: #c96442;
-  --accent-soft: #f0e6df;
-  --green: #3d8b5e;
-  --green-soft: #e7f3ec;
-  --amber: #b8860b;
-  --amber-soft: #fdf3e0;
-  --red: #c44040;
-  --red-soft: #fde8e8;
-  --blue: #4a7fb5;
-  --blue-soft: #e8f0f8;
+  --bg-primary: #FAF9F7;
+  --bg-surface: #FFFFFF;
+  --bg-hover: #F3F1EE;
+  --bg-dark: #1A1915;
+  --bg-dark-surface: #2A2924;
+  --text-primary: #1A1915;
+  --text-secondary: #5C5A53;
+  --text-muted: #96938C;
+  --border: #E5E2DB;
+  --border-strong: #D1CDC4;
+  --accent: #D97757;
+  --accent-hover: #C4633F;
+  --accent-soft: #FDF0EB;
+  --green: #3D8C5C;
+  --green-soft: #EBF5EF;
+  --amber: #B5850A;
+  --amber-soft: #FDF5E3;
+  --red: #C44040;
+  --red-soft: #FDE8E8;
+  --blue: #4A7FB5;
+  --blue-soft: #E8F0F8;
 }
+
+* { box-sizing: border-box; }
 
 body {
   background-color: var(--bg-primary);
@@ -34,7 +40,7 @@ body {
 
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #d4cec5; border-radius: 999px; }
+::-webkit-scrollbar-thumb { background: #D1CDC4; border-radius: 999px; }
 
 .urdu-text {
   font-family: "Noto Nastaliq Urdu", serif;
@@ -43,21 +49,26 @@ body {
 }
 
 @keyframes fadeUp {
-  from { opacity: 0; transform: translateY(8px); }
+  from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: translateY(0); }
 }
-
 .animate-fade-up {
-  animation: fadeUp 0.4s ease-out forwards;
+  animation: fadeUp 0.5s ease-out forwards;
+  opacity: 0;
 }
 
-@keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.animate-fade-in {
+  animation: fadeIn 0.3s ease-out forwards;
 }
 
-.animate-shimmer {
-  background: linear-gradient(90deg, transparent 25%, rgba(255,255,255,0.4) 50%, transparent 75%);
-  background-size: 200% 100%;
-  animation: shimmer 1.5s infinite;
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+.animate-float {
+  animation: float 3s ease-in-out infinite;
 }

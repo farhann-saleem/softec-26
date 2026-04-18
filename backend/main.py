@@ -3,7 +3,7 @@
 import json
 import os
 from datetime import datetime
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, UploadFile, File
 from fastapi.middleware.cors import CORSMiddleware
 
 from schemas import (
@@ -17,7 +17,7 @@ from runway import compute_runway
 from scoring import score_opportunity, compute_effort_hours
 from trust import evaluate_trust
 from abba_brief import generate_abba_brief
-from load_inbox import load_eml_files
+from load_inbox import load_eml_files, parse_email_bytes
 
 app = FastAPI(title="Runway Copilot", version="1.0.0")
 
@@ -304,6 +304,7 @@ class ChatRequest(PydanticBase):
     message: str
     opportunity: dict | None = None
     profile: dict | None = None
+    all_opportunities: list[dict] | None = None
 
 class ChatResponse(PydanticBase):
     response: str
@@ -314,24 +315,120 @@ def chat_with_copilot(request: ChatRequest):
     from llm import get_raw_client, DEEPSEEK_MODEL
     try:
         client = get_raw_client()
-        context_parts = ["You are Runway Copilot, a helpful AI assistant for Pakistani university students navigating scholarship, internship, and fellowship opportunities. Be concise, practical, and encouraging. Answer in 2-3 sentences max."]
+        context_parts = ["You are Runway Copilot, a helpful AI assistant for Pakistani university students. Be concise, practical, and encouraging. Answer in 2-4 sentences. When the student mentions an email or opportunity by name, find it in the list below and give specific details about it."]
+
+        if request.all_opportunities:
+            opp_lines = []
+            for o in request.all_opportunities:
+                line = f"- \"{o.get('title','')}\" from {o.get('sender','')}: rail={o.get('rail','')}, score={o.get('score',0)}/100, deadline={o.get('deadline','unknown')}, runway={o.get('runway_days','?')} days, type={o.get('type','')}, trust={o.get('trust_score',0)}/100, red_flags={o.get('red_flags',[])}, docs_needed={o.get('docs_needed',[])}"
+                opp_lines.append(line)
+            context_parts.append("ALL ANALYZED EMAILS:\n" + "\n".join(opp_lines))
+
         if request.opportunity:
-            context_parts.append(f"The student is asking about this opportunity: {request.opportunity.get('title', '')} from {request.opportunity.get('sender_org', '')}. Deadline: {request.opportunity.get('deadline', {}).get('value', 'unknown')}. Rail: {request.opportunity.get('rail', 'unknown')}.")
+            context_parts.append(f"The student is currently viewing: \"{request.opportunity.get('title', '')}\" from {request.opportunity.get('sender_org', '')}. Deadline: {request.opportunity.get('deadline', {}).get('value', 'unknown')}. Rail: {request.opportunity.get('rail', 'unknown')}.")
         if request.profile:
-            context_parts.append(f"Student profile: {request.profile.get('name', '')}, {request.profile.get('degree', '')} at {request.profile.get('university', '')}, semester {request.profile.get('semester', '')}, CGPA {request.profile.get('cgpa', '')}.")
+            context_parts.append(f"Student: {request.profile.get('name', '')}, {request.profile.get('degree', '')} at {request.profile.get('university', '')}, sem {request.profile.get('semester', '')}, CGPA {request.profile.get('cgpa', '')}.")
 
         response = client.chat.completions.create(
             model=DEEPSEEK_MODEL,
             temperature=0.3,
-            max_tokens=300,
+            max_tokens=400,
             messages=[
-                {"role": "system", "content": " ".join(context_parts)},
+                {"role": "system", "content": "\n\n".join(context_parts)},
                 {"role": "user", "content": request.message},
             ],
         )
         return ChatResponse(response=response.choices[0].message.content.strip())
     except Exception as e:
         return ChatResponse(response=f"Sorry, I'm having trouble right now. Please try again.")
+
+
+@app.post("/upload")
+async def upload_emails(files: list[UploadFile] = File(...)):
+    """Upload and parse .eml, .txt, or .md files.
+    Returns: { "emails": [EmailRaw, ...], "errors": [{"file": str, "error": str}, ...] }
+    """
+    from datetime import datetime
+    
+    emails = []
+    errors = []
+    
+    # Get existing emails count to continue ID numbering
+    existing_emails = load_eml_files()
+    email_id_counter = len(existing_emails) + 1
+    
+    for file in files:
+        try:
+            # Validate file extension
+            filename = file.filename or ""
+            ext = filename.lower().split(".")[-1] if "." in filename else ""
+            
+            if ext not in ["eml", "txt", "md"]:
+                errors.append({
+                    "file": filename,
+                    "error": f"Unsupported file type: .{ext} (only .eml, .txt, .md supported)"
+                })
+                continue
+            
+            # Read file content
+            content = await file.read()
+            
+            if ext == "eml":
+                # Parse EML format
+                try:
+                    email_obj = parse_email_bytes(content)
+                    if email_obj:
+                        email_obj.id = f"email_{email_id_counter:02d}"
+                        emails.append(email_obj)
+                        email_id_counter += 1
+                    else:
+                        errors.append({
+                            "file": filename,
+                            "error": "Failed to parse EML file (invalid format)"
+                        })
+                except Exception as e:
+                    errors.append({
+                        "file": filename,
+                        "error": f"Failed to parse EML: {str(e)}"
+                    })
+            else:
+                # Parse TXT/MD as plain text email
+                try:
+                    text = content.decode("utf-8", errors="replace").strip()
+                    if not text:
+                        errors.append({
+                            "file": filename,
+                            "error": "File is empty"
+                        })
+                        continue
+                    
+                    from schemas import EmailRaw
+                    email_obj = EmailRaw(
+                        id=f"email_{email_id_counter:02d}",
+                        subject=filename.replace(f".{ext}", ""),
+                        sender="Uploaded File",
+                        received_at=datetime.now().isoformat(),
+                        body=text
+                    )
+                    emails.append(email_obj)
+                    email_id_counter += 1
+                except Exception as e:
+                    errors.append({
+                        "file": filename,
+                        "error": f"Failed to parse {ext.upper()}: {str(e)}"
+                    })
+        
+        except Exception as e:
+            errors.append({
+                "file": file.filename or "unknown",
+                "error": f"Unexpected error: {str(e)}"
+            })
+    
+    return {
+        "emails": [e.model_dump() for e in emails],
+        "errors": errors,
+        "count": len(emails)
+    }
 
 
 if __name__ == "__main__":

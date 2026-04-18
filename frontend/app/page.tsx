@@ -23,7 +23,7 @@ export default function Page() {
   const [processedEmails, setProcessedEmails] = useState<{ subject: string; rail: string; status: "done" | "processing" | "pending" }[]>([]);
 
   useEffect(() => {
-    fetchInbox().then(setEmails).catch(() => {});
+    fetchInbox().then(setEmails).catch(() => { });
   }, []);
 
   const handleRunCopilot = () => {
@@ -114,7 +114,7 @@ export default function Page() {
   };
 
   return (
-    <main className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-50">
+    <main className="min-h-screen" style={{ background: 'var(--bg-primary)' }}>
       {view === "inbox" && (
         <InboxView emails={emails} onRunCopilot={handleRunCopilot} />
       )}

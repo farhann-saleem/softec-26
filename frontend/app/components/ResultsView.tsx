@@ -170,7 +170,11 @@ export function ResultsView({ results, loading, error, profile, onBack }: Props)
       )}
 
       {/* Chatbot */}
-      <Chatbot selectedOpp={selected} profile={profile} />
+      <Chatbot
+        selectedOpp={selected}
+        profile={profile}
+        allOpportunities={[...results.ranked, ...results.infeasible, ...results.suspicious, ...results.informational]}
+      />
     </div>
   );
 }
